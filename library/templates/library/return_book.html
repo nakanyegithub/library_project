@@ -1,0 +1,49 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Возврат книги{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">Возврат книги</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>Информация о выдаче:</h5>
+                    <hr>
+                    <p><strong>Книга:</strong> {{ loan.book.title }}</p>
+                    <p><strong>Автор:</strong> {{ loan.book.author }}</p>
+                    <p><strong>Студент:</strong> {{ loan.student.get_full_name|default:loan.student.username }}</p>
+                    {% if loan.student.studentprofile %}
+                        <p><strong>Студенческий билет:</strong> {{ loan.student.studentprofile.student_id }}</p>
+                    {% endif %}
+                    <p><strong>Группа:</strong> 
+                        {% if loan.student.studentprofile %}
+                            {{ loan.student.studentprofile.group }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </p>
+                    <p><strong>Дата выдачи:</strong> {{ loan.issued_date|date:"d.m.Y H:i" }}</p>
+                    <p><strong>Срок возврата:</strong> {{ loan.due_date|date:"d.m.Y" }}</p>
+                    {% if loan.is_overdue %}
+                        <div class="alert alert-danger mt-2">
+                            <strong>⚠️ Внимание!</strong> Книга просрочена!
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Подтвердить возврат</button>
+                        <a href="{% url 'active_loans' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Активные выдачи{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Активные выдачи книг</h2>
+        
+        <div class="alert alert-success">
+            <strong>📌 Как вернуть книгу:</strong> Студент приносит книгу → вы находите её в списке → нажимаете "Вернуть".
+        </div>
+        
+        <a href="{% url 'book_list' %}" class="btn btn-primary mb-3">← Назад к книгам</a>
+        
+        {% if loans %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Книга</th>
+                            <th>Автор</th>
+                            <th>Студент</th>
+                            <th>Студ. билет</th>
+                            <th>Группа</th>
+                            <th>Дата выдачи</th>
+                            <th>Срок возврата</th>
+                            <th>Статус</th>
+                            <th>Действие</th>
+                        </thead>
+                        <tbody>
+                            {% for loan in loans %}
+                                <tr {% if loan.is_overdue %}class="table-danger"{% endif %}>
+                                    <td><strong>{{ loan.book.title }}</strong></td>
+                                    <td>{{ loan.book.author }}</td>
+                                    <td>{{ loan.student.get_full_name|default:loan.student.username }}</td>
+                                    <td>
+                                        {% if loan.student.studentprofile %}
+                                            {{ loan.student.studentprofile.student_id }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if loan.student.studentprofile %}
+                                            {{ loan.student.studentprofile.group }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ loan.issued_date|date:"d.m.Y" }}</td>
+                                    <td class="{% if loan.is_overdue %}text-danger fw-bold{% endif %}">
+                                        {{ loan.due_date|date:"d.m.Y" }}
+                                        {% if loan.is_overdue %}
+                                            <span class="badge bg-danger ms-2">Просрочено!</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">Активна</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'return_book' loan.id %}" 
+                                           class="btn btn-sm btn-success"
+                                           onclick="return confirm('Вернуть книгу &quot;{{ loan.book.title }}&quot; от {{ loan.student.get_full_name }}?')">
+                                            ✅ Вернуть
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-success">
+                    <h4 class="alert-heading">✨ Нет активных выдач!</h4>
+                    <p>Все книги находятся в библиотеке.</p>
+                    <hr>
+                    <a href="{% url 'book_list' %}" class="btn btn-success">📖 Выдать книги</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

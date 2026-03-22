@@ -1,0 +1,161 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Мои книги{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Мои книги</h2>
+        
+        {% if not is_librarian %}
+            <!-- ВИД ДЛЯ СТУДЕНТА - ТОЛЬКО ИНФОРМАЦИЯ -->
+            
+            {% if overdue_count > 0 %}
+                <div class="alert alert-danger">
+                    <strong>⚠️ Внимание!</strong> У вас есть {{ overdue_count }} просроченная(ых) книга(и).
+                    Пожалуйста, срочно верните их в библиотеку!
+                </div>
+            {% endif %}
+            
+            <div class="alert alert-info">
+                <strong>📌 Как взять книгу:</strong> Подойдите к библиотекарю, выберите книгу, 
+                и библиотекарь выдаст её вам.<br>
+                <strong>📌 Как вернуть книгу:</strong> Принесите книгу в библиотеку, 
+                и библиотекарь отметит её возврат.
+            </div>
+            
+            <h3>Мои активные книги</h3>
+            {% if active_loans %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Книга</th>
+                                <th>Автор</th>
+                                <th>Дата выдачи</th>
+                                <th>Срок возврата</th>
+                                <th>Статус</th>
+                            </thead>
+                            <tbody>
+                                {% for loan in active_loans %}
+                                    <tr {% if loan.is_overdue %}class="table-danger"{% endif %}>
+                                        <td><strong>{{ loan.book.title }}</strong>\\
+                                        <td>{{ loan.book.author }}\\
+                                        <td>{{ loan.issued_date|date:"d.m.Y" }}</td>
+                                        <td class="{% if loan.is_overdue %}text-danger fw-bold{% endif %}">
+                                            {{ loan.due_date|date:"d.m.Y" }}
+                                            {% if loan.is_overdue %}
+                                                <span class="badge bg-danger ms-2">ПРОСРОЧЕНО!</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if loan.is_overdue %}
+                                                <span class="badge bg-danger">Требуется возврат</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Активна</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <strong>ℹ️ Для возврата книги:</strong> Принесите книгу в библиотеку, 
+                        и библиотекарь отметит её возврат. Онлайн-возврат не предусмотрен.
+                    </div>
+                    
+                {% else %}
+                    <div class="alert alert-success">
+                        <h4 class="alert-heading">📚 У вас нет активных книг!</h4>
+                        <p>Вы можете взять книги в библиотеке. Обратитесь к библиотекарю.</p>
+                        <hr>
+                        <p class="mb-0">Список доступных книг можно посмотреть на стеллажах или у библиотекаря.</p>
+                    </div>
+                {% endif %}
+                
+                <h3 class="mt-4">История прочитанных книг</h3>
+                {% if history_loans %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Книга</th>
+                                    <th>Автор</th>
+                                    <th>Дата выдачи</th>
+                                    <th>Дата возврата</th>
+                                </thead>
+                                <tbody>
+                                    {% for loan in history_loans %}
+                                        <tr>
+                                            <td>{{ loan.book.title }}</td>
+                                            <td>{{ loan.book.author }}</td>
+                                            <td>{{ loan.issued_date|date:"d.m.Y" }}</td>
+                                            <td>{{ loan.returned_date|date:"d.m.Y" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Вы еще не прочитали ни одной книги.</p>
+                    {% endif %}
+                    
+                {% else %}
+                    <!-- ВИД ДЛЯ БИБЛИОТЕКАРЯ (оставляем как есть) -->
+                    <div class="alert alert-info">
+                        <h4>Добро пожаловать, {{ user.get_full_name|default:user.username }}!</h4>
+                        <p>Вы вошли как библиотекарь.</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h5>Управление книгами</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a href="{% url 'book_list' %}" class="btn btn-info w-100 mb-2">
+                                        📖 Список книг
+                                    </a>
+                                    <a href="{% url 'add_book' %}" class="btn btn-success w-100">
+                                        ➕ Добавить книгу
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5>Выдача и возврат</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a href="{% url 'active_loans' %}" class="btn btn-warning w-100 mb-2">
+                                        📋 Активные выдачи
+                                    </a>
+                                    <a href="{% url 'book_list' %}" class="btn btn-primary w-100">
+                                        🔄 Выдать книгу
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5>Статистика</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Всего книг: <strong>{{ books.count }}</strong></p>
+                                    <p>Активных выдач: <strong>{{ active_loans.count }}</strong></p>
+                                    <p>Доступно книг: <strong>{{ books_available|default:0 }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endblock %}

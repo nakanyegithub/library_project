@@ -1,0 +1,36 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center mb-0">Вход в систему</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Имя пользователя</label>
+                        <input type="text" name="username" id="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" name="password" id="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+                </form>
+            </div>
+        </div>
+        <div class="mt-3 text-center">
+            <div class="alert alert-info">
+                <strong>Тестовые учетные записи:</strong><br>
+                📚 Библиотекарь: <code>librarian</code> / <code>librarian123</code><br>
+                🎓 Студент: <code>student</code> / <code>student123</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Выдача книги{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Выдача книги студенту</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>Информация о книге:</h5>
+                    <hr>
+                    <p><strong>Название:</strong> {{ book.title }}</p>
+                    <p><strong>Автор:</strong> {{ book.author }}</p>
+                    <p><strong>Год:</strong> {{ book.year }}</p>
+                    <p><strong>Доступно экземпляров:</strong> 
+                        <span class="badge bg-success">{{ book.available_copies }}</span>
+                    </p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="student_identifier" class="form-label">
+                            Студент (студенческий билет или email)
+                        </label>
+                        <input type="text" name="student_identifier" id="student_identifier" 
+                               class="form-control form-control-lg" required 
+                               placeholder="Например: ST-2024-001 или student@college.ru">
+                        <div class="form-text mt-2">
+                            <strong>Как найти студента:</strong><br>
+                            • Спросите у студента его студенческий билет<br>
+                            • Введите номер билета (например: ST-2024-001)<br>
+                            • Или введите email студента
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            ✅ Выдать книгу
+                        </button>
+                        <a href="{% url 'book_list' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-secondary text-white">
+                <strong>📋 Тестовые студенты</strong>
+            </div>
+            <div class="card-body">
+                <p class="mb-1">Для тестирования используйте:</p>
+                <ul class="mb-0">
+                    <li><strong>Студент 1:</strong> student / student123</li>
+                    <li><strong>Студенческий билет:</strong> ST-2024-001</li>
+                    <li><strong>Email:</strong> student@college.ru</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
